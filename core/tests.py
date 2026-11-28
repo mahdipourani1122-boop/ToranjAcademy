@@ -169,7 +169,7 @@ class ToranjTenFeaturesTests(TestCase):
     def test_all_public_feature_pages_load(self):
         for url in [
             '/about/', '/placement-test/', '/placement-test/english/',
-            '/courses/', '/courses/english-speaking/', '/teachers/',
+            '/catalog/', '/catalog/english-speaking/', '/teachers/',
             '/news/', '/news/new-term/', '/magazine/', '/magazine/ielts-tips/',
             '/consultation/',
         ]:

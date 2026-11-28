@@ -8,6 +8,7 @@ admin.site.site_title = 'مدیریت تُرنج | TORANJ LMS'
 admin.site.index_title = 'پیشخوان مدیریت کاربران، دوره‌ها، کلاس‌ها و تحلیل آموزشی'
 
 urlpatterns = [
+    path('', include('core.urls')),
     path('django-admin/', admin.site.urls),
     path('', include('core.urls', namespace='core')),
     path('accounts/', include('accounts.urls', namespace='accounts')),
