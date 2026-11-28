@@ -1,0 +1,74 @@
+{% if has_any_stories %}
+<section aria-label="استوری‌های دپارتمان‌های زبان" class="bg-white border-b border-slate-200/80 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-toranj-orange"></span>
+                <h2 class="text-xs sm:text-sm font-black text-toranj-navy">استوری‌های روز دپارتمان‌های زبان تُرَنج</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-toranj-textMuted hidden sm:inline">برای مشاهده تمام‌صفحه روی هر دپارتمان کلیک کنید</span>
+        </div>
+
+        <div class="trj-stories-bar" role="list">
+            {% for item in story_departments %}
+                {% if item.count > 0 %}
+                <button type="button" class="trj-story-trigger" data-open-story-dept="{{ item.slug }}" role="listitem" aria-label="مشاهده استوری‌های {{ item.title_fa }}">
+                    <div class="trj-story-ring">
+                        <div class="trj-story-ring-inner">
+                            <img src="{{ item.cover_url }}" alt="{{ item.title_fa }}" loading="lazy">
+                        </div>
+                        <span class="trj-story-badge ltr-text">{{ item.count }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        {% include 'partials/svg_flags.html' with code=item.slug %}
+                        <span class="text-xs font-extrabold text-toranj-navy">{{ item.name_short }}</span>
+                    </div>
+                </button>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Full-Screen Story Viewer Modal -->
+<div id="trj-story-modal" class="trj-story-modal" role="dialog" aria-modal="true" aria-label="نمایشگر استوری دپارتمان">
+    <button type="button" id="trj-story-prev" class="trj-story-nav-btn" style="right: 24px;" aria-label="استوری قبلی">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <div id="trj-story-stage" class="trj-story-stage">
+        <div class="trj-story-gradient-top"></div>
+        <div id="trj-story-progress" class="trj-story-progress-wrap"></div>
+
+        <div class="trj-story-header">
+            <div class="flex items-center gap-2.5">
+                <img id="trj-story-dept-avatar" src="" alt="" class="w-9 h-9 rounded-full object-cover border-2 border-toranj-orange bg-white">
+                <div>
+                    <p id="trj-story-dept-title" class="text-xs font-extrabold text-white"></p>
+                    <p class="text-[10px] text-slate-300 ltr-text">Toranj Language Academy</p>
+                </div>
+            </div>
+            <button type="button" id="trj-story-close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-toranj-orange text-white flex items-center justify-center transition-colors" aria-label="بستن استوری">
+                ✕
+            </button>
+        </div>
+
+        <div class="trj-story-paused-pill">توقف موقت (Paused)</div>
+
+        <div id="trj-story-media" class="trj-story-media-box"></div>
+
+        <div class="trj-story-gradient-bottom"></div>
+        <div class="trj-story-caption-box space-y-2.5">
+            <h3 id="trj-story-title" class="text-base sm:text-lg font-black text-white leading-snug"></h3>
+            <p id="trj-story-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <a id="trj-story-cta" href="#" class="trj-btn-primary px-5 py-2.5 text-xs mt-2" style="display:none;"></a>
+        </div>
+    </div>
+
+    <button type="button" id="trj-story-next" class="trj-story-nav-btn" style="left: 24px;" aria-label="استوری بعدی">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+</div>
+
+<script id="toranj-stories-data" type="application/json">{{ stories_json|safe }}</script>

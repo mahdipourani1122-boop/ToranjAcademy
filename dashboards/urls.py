@@ -4,6 +4,7 @@ from . import teacher_views
 from . import attendance_views
 from . import admin_views
 from . import supervisor_views
+from . import content_views
 
 app_name = 'dashboards'
 
@@ -21,8 +22,9 @@ urlpatterns = [
     path('teacher/submissions/<int:submission_id>/download/', teacher_views.protected_submission_download_view, name='submission_download'),
     path('teacher/reports/export/', teacher_views.teacher_report_export_view, name='teacher_report_export'),
 
-    # 3. Admin & Supervisor Dashboard Routes
+    # 3. Admin, Content Management & Supervisor Dashboard Routes
     path('admin/', admin_views.admin_dashboard_view, name='admin_dashboard'),
+    path('admin/content/', content_views.admin_content_hub_view, name='admin_content_hub'),
     path('supervisor/', supervisor_views.supervisor_dashboard_view, name='supervisor_dashboard'),
 
     # 4. Two-Stage Attendance System Routes

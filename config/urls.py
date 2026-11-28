@@ -18,3 +18,8 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+from django.conf import settings as _toranj_settings
+from django.urls import re_path as _re_path
+from django.views.static import serve as _media_serve
+urlpatterns += [_re_path(r'^media/(?P<path>.*)$', _media_serve, {'document_root': _toranj_settings.MEDIA_ROOT})]

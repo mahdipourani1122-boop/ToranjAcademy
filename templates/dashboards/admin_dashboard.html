@@ -42,6 +42,7 @@
                     {% if pending_payments_count > 0 %}<span class="px-2 py-0.5 rounded-md bg-toranj-orange text-white text-[11px] ltr-text">{{ pending_payments_count }}</span>{% endif %}
                 </button>
                 <button type="button" data-tab="news" class="nav-item w-full text-right px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition-all">مدیریت اخبار و اطلاعیه‌ها</button>
+                <a href="{% url 'dashboards:admin_content_hub' %}" class="block px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 bg-white/5 hover:bg-white/15 transition-all">استوری‌ها و اسلایدر دپارتمان‌ها ←</a>
                 <a href="{% url 'dashboards:admin_attendance_hub' %}" class="block px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-toranj-orange bg-white/5 hover:bg-white/15 transition-all">سامانه ممیزی حضور و غیاب ←</a>
                 <a href="{% url 'dashboards:supervisor_dashboard' %}" class="block px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10 transition-all">پورتال نظارت آموزشی ←</a>
             </nav>

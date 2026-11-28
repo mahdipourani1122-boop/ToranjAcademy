@@ -1,0 +1,364 @@
+/* Toranj Language Academy — Stories & Dynamic Department Sliders */
+
+/* --- Stories Circular Bar --- */
+.trj-stories-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding: 0.75rem 0.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.trj-stories-bar::-webkit-scrollbar {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .trj-stories-bar {
+        justify-content: center;
+        gap: 2.25rem;
+    }
+}
+
+.trj-story-trigger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0.25rem;
+    transition: transform 0.22s ease;
+}
+.trj-story-trigger:hover {
+    transform: translateY(-3px);
+}
+
+.trj-story-ring {
+    width: 82px;
+    height: 82px;
+    border-radius: 9999px;
+    padding: 3px;
+    background: linear-gradient(135deg, #FF8A00 0%, #FFB347 45%, #0D2B4E 100%);
+    box-shadow: 0 8px 20px -6px rgba(255, 138, 0, 0.45);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    position: relative;
+}
+.trj-story-trigger:hover .trj-story-ring {
+    box-shadow: 0 12px 26px -4px rgba(255, 138, 0, 0.6);
+    transform: scale(1.04);
+}
+.trj-story-ring.trj-ring-viewed {
+    background: linear-gradient(135deg, #94A3B8 0%, #CBD5E1 100%);
+    box-shadow: none;
+}
+
+.trj-story-ring-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    padding: 3px;
+    overflow: hidden;
+}
+.trj-story-ring-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 9999px;
+    display: block;
+}
+
+.trj-story-badge {
+    position: absolute;
+    bottom: -2px;
+    left: -2px;
+    background: #0D2B4E;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 9999px;
+    border: 2px solid #FFFFFF;
+    line-height: 1.2;
+}
+
+/* --- Full-Screen Story Viewer Modal --- */
+.trj-story-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(8, 28, 51, 0.94);
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.trj-story-modal.open {
+    display: flex;
+    animation: trjModalFade 0.22s ease-out;
+}
+@keyframes trjModalFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.trj-story-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 440px;
+    max-height: 100vh;
+    background: #081C33;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+@media (min-width: 640px) {
+    .trj-story-stage {
+        height: 88vh;
+        max-height: 820px;
+        border-radius: 1.75rem;
+        box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+}
+
+.trj-story-progress-wrap {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    gap: 5px;
+    direction: ltr;
+}
+.trj-story-progress-track {
+    flex: 1;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+.trj-story-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #FF8A00;
+    border-radius: 9999px;
+    will-change: width;
+}
+
+.trj-story-header {
+    position: absolute;
+    top: 24px;
+    left: 14px;
+    right: 14px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #FFFFFF;
+}
+
+.trj-story-media-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #081C33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.trj-story-media-box img,
+.trj-story-media-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.trj-story-gradient-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(to bottom, rgba(8, 28, 51, 0.78), transparent);
+    z-index: 20;
+    pointer-events: none;
+}
+.trj-story-gradient-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 240px;
+    background: linear-gradient(to top, rgba(8, 28, 51, 0.92) 15%, rgba(8, 28, 51, 0.45) 65%, transparent);
+    z-index: 20;
+    pointer-events: none;
+}
+
+.trj-story-caption-box {
+    position: absolute;
+    bottom: 24px;
+    left: 18px;
+    right: 18px;
+    z-index: 35;
+    color: #FFFFFF;
+}
+
+.trj-story-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.trj-story-nav-btn:hover {
+    background: #FF8A00;
+}
+@media (min-width: 768px) {
+    .trj-story-nav-btn {
+        display: flex;
+    }
+}
+
+.trj-story-paused-pill {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    background: rgba(13, 43, 78, 0.82);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+.trj-story-modal.paused .trj-story-paused-pill {
+    opacity: 1;
+}
+
+/* --- Dynamic Department Image Sliders --- */
+.trj-dept-slider {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: #0D2B4E;
+}
+
+.trj-dept-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+.trj-dept-slide.active {
+    opacity: 1;
+    z-index: 2;
+    pointer-events: auto;
+}
+.trj-dept-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.trj-slider-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8, 28, 51, 0.85) 0%, rgba(13, 43, 78, 0.35) 55%, rgba(13, 43, 78, 0.2) 100%);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.trj-slider-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    background: rgba(13, 43, 78, 0.65);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+}
+.trj-dept-slider:hover .trj-slider-arrow,
+.trj-slider-arrow:focus-visible {
+    opacity: 1;
+}
+@media (max-width: 767px) {
+    .trj-slider-arrow {
+        opacity: 0.85;
+    }
+}
+.trj-slider-arrow:hover {
+    background: #FF8A00;
+}
+
+.trj-slider-dots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 5px;
+}
+.trj-slider-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.45);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+.trj-slider-dot.active {
+    width: 20px;
+    background: #FF8A00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trj-dept-slide,
+    .trj-story-ring,
+    .trj-story-trigger {
+        transition: none !important;
+        animation: none !important;
+    }
+}

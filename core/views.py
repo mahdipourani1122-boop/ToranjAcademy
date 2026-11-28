@@ -1,7 +1,33 @@
+import json
 from django.shortcuts import render
 from django.http import Http404
 from django.apps import apps
 from django.contrib.auth import get_user_model
+
+from .models import DepartmentStory, DepartmentSlide, DepartmentSliderConfig
+
+DEFAULT_DEPARTMENT_SLIDES = {
+    'english': [
+        {'url': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1000&q=80', 'caption': 'لندن و استاندارد آکادمیک بریتانیا', 'alt': 'London and British landmarks'},
+        {'url': 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1000&q=80', 'caption': 'آمادگی ورود به دانشگاه‌های بین‌المللی و آیلتس', 'alt': 'English-speaking university campus'},
+        {'url': 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80', 'caption': 'محیط تعاملی و مکالمه‌محور یادگیری انگلیسی', 'alt': 'English language learning environment'},
+    ],
+    'german': [
+        {'url': 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=1000&q=80', 'caption': 'معماری و فرهنگ شهرهای آلمان', 'alt': 'German cities and landmarks'},
+        {'url': 'https://images.unsplash.com/photo-1560969184-10fe8719e047?auto=format&fit=crop&w=1000&q=80', 'caption': 'برلین و آمادگی آزمون‌های Goethe و TestDaF', 'alt': 'Berlin Germany landmark'},
+        {'url': 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80', 'caption': 'کلاس‌های ساختارمند برای تحصیل و کار در آلمان', 'alt': 'German academic learning environment'},
+    ],
+    'french': [
+        {'url': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80', 'caption': 'پاریس، فرهنگ و ظرافت زبان فرانسوی', 'alt': 'Paris and French landmarks'},
+        {'url': 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=1000&q=80', 'caption': 'آمادگی کامل آزمون‌های DELF / DALF و TCF', 'alt': 'French culture and architecture'},
+        {'url': 'https://images.unsplash.com/photo-1524178232363-1fb2b075b652?auto=format&fit=crop&w=1000&q=80', 'caption': 'دوره‌های تخصصی مکالمه و تحصیل در فرانسه و کانادا', 'alt': 'French language learning'},
+    ],
+    'turkish': [
+        {'url': 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1000&q=80', 'caption': 'استانبول و یادگیری لهجه معیار ترکی', 'alt': 'Istanbul and Turkish landmarks'},
+        {'url': 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=1000&q=80', 'caption': 'آمادگی آزمون رسمی TÖMER دانشگاه‌های ترکیه', 'alt': 'Turkish culture and landmarks'},
+        {'url': 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80', 'caption': 'مسیر سریع مکالمه روزمره، تجارت و تحصیل', 'alt': 'Turkish university and learning'},
+    ],
+}
 
 DEPARTMENTS_DATA = {
     'english': {
@@ -13,7 +39,7 @@ DEPARTMENTS_DATA = {
         'flag_emoji': '🇬🇧',
         'code_label': 'UK • A1–C2',
         'exam_focus': 'IELTS • Cambridge • Academic English',
-        'image': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1000&q=80',
+        'image': DEFAULT_DEPARTMENT_SLIDES['english'][0]['url'],
         'short_desc': 'آموزش آکادمیک و بین‌المللی زبان انگلیسی با تمرکز بر مهارت‌های چهارگانه، مکالمه پیشرفته و آمادگی آزمون‌های IELTS و کمبریج.',
         'hero_heading': 'تسلط آکادمیک و بین‌المللی بر زبان انگلیسی',
         'full_intro': 'دپارتمان زبان انگلیسی آموزشگاه تُرَنج با تکیه بر استانداردهای آموزشی بریتانیا و چارچوب CEFR، زبان‌آموزان را از سطح پایه تا تسلط کامل آکادمیک و حرفه‌ای همراهی می‌کند.',
@@ -46,7 +72,7 @@ DEPARTMENTS_DATA = {
         'flag_emoji': '🇩🇪',
         'code_label': 'DE • A1–C1',
         'exam_focus': 'Goethe-Zertifikat • ÖSD • TestDaF',
-        'image': 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=1000&q=80',
+        'image': DEFAULT_DEPARTMENT_SLIDES['german'][0]['url'],
         'short_desc': 'برنامه‌ریزی دقیق و ساختارمند ویژه متقاضیان تحصیل، کار و مهاجرت به آلمان، اتریش و سوئیس با تمرکز بر آزمون‌های گوته و ÖSD.',
         'hero_heading': 'آموزش دقیق و ساختارمند زبان آلمانی',
         'full_intro': 'دپارتمان آلمانی تُرَنج با ساختاری منظم و گام‌به‌گام، زبان‌آموزان را برای کسب مدارک رسمی سفارت (Goethe، ÖSD و TestDaF) و زندگی تحصیلی و کاری در کشورهای آلمانی‌زبان آماده می‌سازد.',
@@ -77,7 +103,7 @@ DEPARTMENTS_DATA = {
         'flag_emoji': '🇫🇷',
         'code_label': 'FR • A1–C1',
         'exam_focus': 'DELF • DALF • TCF / TEF',
-        'image': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80',
+        'image': DEFAULT_DEPARTMENT_SLIDES['french'][0]['url'],
         'short_desc': 'یادگیری اصولی زبان فرانسوی با تلفظ استاندارد، درک فرهنگی و آمادگی آزمون‌های بین‌المللی DELF، DALF و TCF.',
         'hero_heading': 'ظرافت زبانی و تسلط آکادمیک در دپارتمان فرانسوی',
         'full_intro': 'در دپارتمان زبان فرانسوی آموزشگاه تُرَنج، زیبایی و ساختار دقیق زبان فرانسه با متدهای روز اروپا آموزش داده می‌شود تا زبان‌آموزان برای تحصیل در فرانسه، کانادا و سوئیس آماده شوند.',
@@ -108,7 +134,7 @@ DEPARTMENTS_DATA = {
         'flag_emoji': '🇹🇷',
         'code_label': 'TR • A1–C1',
         'exam_focus': 'Istanbul Turkish • TÖMER & YÖS',
-        'image': 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1000&q=80',
+        'image': DEFAULT_DEPARTMENT_SLIDES['turkish'][0]['url'],
         'short_desc': 'آموزش کاربردی و معیار زبان ترکی استانبولی ویژه مکالمه روزمره، تجارت، زندگی و دریافت مدرک معتبر TÖMER دانشگاه‌های ترکیه.',
         'hero_heading': 'مکالمه روان و تسلط کاربردی بر ترکی استانبولی',
         'full_intro': 'دپارتمان ترکی استانبولی آموزشگاه تُرَنج بر پایه استاندارد دانشگاه استانبول طراحی شده و زبان‌آموزان را برای مکالمه روان، محیط‌های تجاری و آزمون بین‌المللی TÖMER آماده می‌کند.',
@@ -131,6 +157,89 @@ DEPARTMENTS_DATA = {
         ],
     },
 }
+
+
+def _build_stories_context(only_department=None):
+    stories_payload = {'english': [], 'german': [], 'french': [], 'turkish': []}
+    story_departments = []
+    has_any = False
+
+    try:
+        active_qs = DepartmentStory.active_public(department=only_department)
+        for st in active_qs:
+            if st.department not in stories_payload:
+                continue
+            dept_meta = DEPARTMENTS_DATA.get(st.department, {})
+            cover_url = st.cover_image.url if st.cover_image else (st.media_file.url if st.media_type == 'image' else dept_meta.get('image', ''))
+            stories_payload[st.department].append({
+                'id': st.pk,
+                'department': st.department,
+                'dept_label': dept_meta.get('title_fa', st.get_department_display()),
+                'media_type': st.media_type,
+                'media_url': st.media_file.url if st.media_file else '',
+                'cover_url': cover_url,
+                'title': st.title,
+                'description': st.description,
+                'cta_text': st.cta_text,
+                'cta_url': st.cta_url,
+                'duration_seconds': st.duration_seconds,
+            })
+            has_any = True
+    except Exception:
+        pass
+
+    target_slugs = [only_department] if only_department else ['english', 'german', 'french', 'turkish']
+    for slug in target_slugs:
+        meta = DEPARTMENTS_DATA[slug]
+        dept_stories = stories_payload.get(slug, [])
+        cover_url = dept_stories[0]['cover_url'] if dept_stories else meta['image']
+        story_departments.append({
+            'slug': slug,
+            'name_short': meta['name_short'],
+            'title_fa': meta['title_fa'],
+            'cover_url': cover_url,
+            'count': len(dept_stories),
+        })
+
+    return {
+        'story_departments': story_departments,
+        'has_any_stories': has_any,
+        'stories_json': json.dumps(stories_payload, ensure_ascii=False),
+    }
+
+
+def _get_department_slides_and_interval(slug):
+    slides = []
+    interval_ms = 4500
+    try:
+        cfg = DepartmentSliderConfig.objects.filter(department=slug).first()
+        if cfg:
+            interval_ms = cfg.interval_ms
+        db_slides = DepartmentSlide.objects.filter(department=slug, is_active=True).order_by('order', '-created_at')
+        for s in db_slides:
+            if s.image:
+                slides.append({
+                    'url': s.image.url,
+                    'caption': s.caption,
+                    'alt': s.alt_text or s.caption or DEPARTMENTS_DATA[slug]['title_fa'],
+                })
+    except Exception:
+        pass
+
+    if not slides:
+        slides = DEFAULT_DEPARTMENT_SLIDES.get(slug, [])
+    return slides, interval_ms
+
+
+def _get_enriched_departments():
+    enriched = []
+    for slug, base_data in DEPARTMENTS_DATA.items():
+        d = dict(base_data)
+        slides, interval_ms = _get_department_slides_and_interval(slug)
+        d['slides'] = slides
+        d['slider_interval_ms'] = interval_ms
+        enriched.append(d)
+    return enriched
 
 
 def _get_real_courses(language_slug=None):
@@ -235,21 +344,28 @@ def home_view(request):
     stats = _get_real_stats(len(featured_courses), len(teachers))
 
     context = {
-        'departments': list(DEPARTMENTS_DATA.values()),
+        'departments': _get_enriched_departments(),
         'featured_courses': featured_courses,
         'teachers': teachers,
         'news_list': news_list,
         'stats': stats,
     }
+    context.update(_build_stories_context())
     return render(request, 'core/home.html', context)
 
 
 def department_detail_view(request, slug):
-    dept = DEPARTMENTS_DATA.get(slug.lower())
-    if not dept:
+    slug_clean = slug.lower()
+    base_dept = DEPARTMENTS_DATA.get(slug_clean)
+    if not base_dept:
         raise Http404("دپارتمان مورد نظر یافت نشد.")
 
-    department_courses = _get_real_courses(language_slug=slug.lower())
+    dept = dict(base_dept)
+    slides, interval_ms = _get_department_slides_and_interval(slug_clean)
+    dept['slides'] = slides
+    dept['slider_interval_ms'] = interval_ms
+
+    department_courses = _get_real_courses(language_slug=slug_clean)
     teachers = _get_real_teachers()
 
     context = {
@@ -257,6 +373,7 @@ def department_detail_view(request, slug):
         'department_courses': department_courses,
         'teachers': teachers,
     }
+    context.update(_build_stories_context(only_department=slug_clean))
     return render(request, 'core/department_detail.html', context)
 
 
@@ -264,14 +381,14 @@ def news_list_view(request):
     news_list = _get_real_news()
     return render(request, 'core/news_list.html', {
         'news_list': news_list,
-        'departments': list(DEPARTMENTS_DATA.values()),
+        'departments': _get_enriched_departments(),
     })
 
 
 def guest_explore_view(request):
     featured_courses = _get_real_courses()
     return render(request, 'core/guest_explore.html', {
-        'departments': list(DEPARTMENTS_DATA.values()),
+        'departments': _get_enriched_departments(),
         'featured_courses': featured_courses,
     })
 

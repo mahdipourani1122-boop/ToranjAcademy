@@ -4,6 +4,7 @@
 {% block title %}آموزشگاه زبان تُرَنج | تجربه تسلط بر زبان‌های بین‌المللی{% endblock %}
 
 {% block content %}
+{% include 'partials/department_stories_bar.html' %}
 
 <!-- ۱. بخش Hero سینمایی و پریمیوم -->
 <section class="relative bg-toranj-navy text-white overflow-hidden pt-12 pb-20 lg:py-24">
@@ -153,7 +154,21 @@
         <article class="bg-white rounded-3xl overflow-hidden shadow-premium hover:shadow-premium-hover border border-slate-200/80 transition-all duration-300 flex flex-col group reveal">
             <!-- تصویر و هدر کارت دپارتمان -->
             <div class="relative h-60 overflow-hidden bg-toranj-navy">
-                <img src="{{ dept.image }}" alt="{{ dept.title_fa }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <div class="trj-dept-slider" data-trj-slider data-interval="{{ dept.slider_interval_ms|default:4500 }}">
+                        {% for slide in dept.slides %}
+                        <div class="trj-dept-slide {% if forloop.first %}active{% endif %}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+                            <img src="{{ slide.url }}" alt="{{ slide.alt|default:dept.title_fa }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                        </div>
+                        {% endfor %}
+                        <div class="trj-slider-overlay"></div>
+                        <button type="button" class="trj-slider-arrow" style="right:10px;" data-slider-prev aria-label="اسلاید قبلی">‹</button>
+                        <button type="button" class="trj-slider-arrow" style="left:10px;" data-slider-next aria-label="اسلاید بعدی">›</button>
+                        <div class="trj-slider-dots" role="tablist">
+                            {% for slide in dept.slides %}
+                            <button type="button" class="trj-slider-dot {% if forloop.first %}active{% endif %}" aria-label="اسلاید {{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+                            {% endfor %}
+                        </div>
+                    </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-toranj-navyDark/90 via-toranj-navyDark/30 to-transparent"></div>
 
                 <!-- پرچم و بج کشور -->
