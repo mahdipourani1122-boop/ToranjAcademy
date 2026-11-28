@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }} | آموزشگاه زبان تُرَنج{% endblock %}
+{% block content %}
+<section class="bg-toranj-navy text-white py-14 border-b-4 border-toranj-orange">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
+        <span class="text-xs font-extrabold text-toranj-orange">{{ course.get_department_display }} • سطح {{ course.level }}</span>
+        <h1 class="text-3xl font-black">{{ course.title }}</h1>
+        <p class="text-sm text-slate-200">{{ course.short_description }}</p>
+    </div>
+</section>
+<section class="py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2 space-y-6">
+        {% if course.curriculum_topics %}<div class="trj-card p-6 space-y-2"><h2 class="text-lg font-black text-toranj-navy">سرفصل‌ها و موضوعات دوره</h2><p class="text-sm text-toranj-textMain whitespace-pre-line">{{ course.curriculum_topics }}</p></div>{% endif %}
+        {% if course.learning_objectives %}<div class="trj-card p-6 space-y-2"><h2 class="text-lg font-black text-toranj-navy">اهداف یادگیری</h2><p class="text-sm text-toranj-textMain whitespace-pre-line">{{ course.learning_objectives }}</p></div>{% endif %}
+        {% if course.registration_requirements %}<div class="trj-card p-6 space-y-2"><h2 class="text-lg font-black text-toranj-navy">شرایط و پیش‌نیاز ثبت‌نام</h2><p class="text-sm text-toranj-textMain whitespace-pre-line">{{ course.registration_requirements }}</p></div>{% endif %}
+    </div>
+    <div class="space-y-4">
+        <div class="trj-card p-6 space-y-3 text-xs sm:text-sm">
+            <p><strong>سطوح قابل ارائه:</strong> {{ course.available_levels }}</p>
+            {% if course.duration %}<p><strong>مدت دوره:</strong> {{ course.duration }}</p>{% endif %}
+            {% if course.tuition_fee %}<p><strong>شهریه:</strong> {{ course.tuition_fee }}</p>{% endif %}
+            <a href="{% url 'core:consultation_request' %}?language={{ course.department }}&course={{ course.title|urlencode }}" class="trj-btn-primary w-full py-3 text-xs mt-3">درخواست مشاوره و ثبت‌نام</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

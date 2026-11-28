@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}مجله آموزشی تُرَنج | آموزشگاه زبان تُرَنج{% endblock %}
+{% block content %}
+<section class="bg-toranj-navy text-white py-14 border-b-4 border-toranj-orange">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <h1 class="text-3xl sm:text-4xl font-black">مجله آموزشی تُرَنج</h1>
+        <p class="text-sm text-slate-200">مقالات تخصصی گرامر، واژگان، مکالمه، تکنیک‌های یادگیری زبان و آمادگی آزمون‌های بین‌المللی.</p>
+        <form method="get" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/10 p-4 rounded-2xl">
+            <input type="text" name="q" value="{{ q }}" placeholder="جست‌وجو در مقالات..." class="trj-input text-toranj-textMain">
+            <select name="category" class="trj-input text-toranj-textMain">
+                <option value="">همه دسته‌بندی‌ها</option>
+                {% for code, label in category_choices %}<option value="{{ code }}" {% if cat == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="trj-btn-primary py-2.5 text-xs">جست‌وجو</button>
+        </form>
+    </div>
+</section>
+<section class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {% if articles %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for a in articles %}
+        <article class="trj-card trj-card-interactive overflow-hidden flex flex-col justify-between">
+            <div>
+                {% if a.image %}<img src="{{ a.image.url }}" alt="{{ a.title }}" class="w-full h-44 object-cover" loading="lazy">{% endif %}
+                <div class="p-6 space-y-3">
+                    <span class="px-2.5 py-0.5 rounded-md bg-toranj-orangeSoft text-toranj-orange text-xs font-bold">{{ a.get_category_display }}</span>
+                    <h2 class="text-base font-black text-toranj-navy"><a href="{% url 'core:magazine_detail' a.slug %}" class="hover:text-toranj-orange">{{ a.title }}</a></h2>
+                    <p class="text-xs text-toranj-textMuted leading-relaxed">{{ a.summary|truncatechars:140 }}</p>
+                </div>
+            </div>
+            <div class="px-6 pb-5 flex items-center justify-between text-xs text-toranj-textMuted">
+                <span class="ltr-text">{{ a.published_at|date:"Y-m-d" }}</span>
+                <a href="{% url 'core:magazine_detail' a.slug %}" class="font-bold text-toranj-navy hover:text-toranj-orange">مطالعه مقاله ←</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="trj-card p-10 text-center text-sm text-toranj-textMuted">مقاله‌ای در مجله یافت نشد.</div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}درخواست مشاوره و ثبت‌نام | آموزشگاه زبان تُرَنج{% endblock %}
+{% block content %}
+<section class="bg-toranj-navy text-white py-14 border-b-4 border-toranj-orange">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-black">فرم درخواست مشاوره و ثبت‌نام</h1>
+        <p class="text-sm text-slate-200 mt-2">اطلاعات تماس خود را وارد کنید تا کارشناسان آموزشی تُرَنج جهت راهنمایی و تعیین سطح با شما تماس بگیرند.</p>
+    </div>
+</section>
+<section class="py-12 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <form method="post" class="trj-card p-6 sm:p-8 space-y-4 text-xs sm:text-sm">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="block font-bold text-toranj-navy mb-1">نام و نام خانوادگی *</label><input type="text" name="full_name" required class="trj-input"></div>
+            <div><label class="block font-bold text-toranj-navy mb-1">شماره تماس *</label><input type="tel" name="phone" required placeholder="0912..." class="trj-input ltr-text"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-bold text-toranj-navy mb-1">زبان مورد نظر *</label>
+                <select name="language" required class="trj-input">
+                    {% for code, label in department_choices %}<option value="{{ code }}" {% if preselected_lang == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div><label class="block font-bold text-toranj-navy mb-1">دوره یا سطح مورد نظر (اختیاری)</label><input type="text" name="course_or_level" value="{{ preselected_course }}" placeholder="مثلاً: آیلتس یا سطح B1" class="trj-input"></div>
+        </div>
+        <div><label class="block font-bold text-toranj-navy mb-1">پیام یا سؤال شما (اختیاری)</label><textarea name="message" rows="4" class="trj-input"></textarea></div>
+        <button type="submit" class="trj-btn-primary w-full py-3.5 text-sm">ثبت درخواست مشاوره</button>
+    </form>
+</section>
+{% endblock %}

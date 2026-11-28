@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}تعیین سطح آنلاین {{ dept.name_short }} | آموزشگاه زبان تُرَنج{% endblock %}
+{% block content %}
+<section class="bg-toranj-navy text-white py-12 border-b-4 border-toranj-orange">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-2xl sm:text-3xl font-black">آزمون تعیین سطح آنلاین — {{ dept.title_fa }}</h1>
+        <p class="text-xs sm:text-sm text-slate-200 mt-2">نتیجه این آزمون یک پیشنهاد اولیه جهت انتخاب دوره است و به منزله مدرک رسمی آکادمیک نمی‌باشد.</p>
+    </div>
+</section>
+
+<section class="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    {% if result %}
+    <div class="trj-card p-6 sm:p-8 border-2 border-toranj-orange space-y-4 text-center">
+        <span class="inline-block px-4 py-1 rounded-full bg-toranj-orangeSoft text-toranj-orange text-xs font-black">نتیجه اولیه تعیین سطح</span>
+        <h2 class="text-2xl font-black text-toranj-navy">سطح پیشنهادی شما: <span class="text-toranj-orange ltr-text">{{ result.recommended_level }}</span></h2>
+        <p class="text-sm text-toranj-textMain font-bold">{{ result.recommended_label }}</p>
+        <p class="text-xs text-toranj-textMuted">پاسخ صحیح: {{ result.correct }} از {{ result.total }} سؤال ({{ result.percentage }}٪)</p>
+        <p class="text-xs text-slate-500 bg-toranj-bg p-3 rounded-xl">توجه: این نتیجه صرفاً یک راهنمای اولیه برای انتخاب دوره است و جایگزین ارزیابی رسمی یا مدرک بین‌المللی نمی‌شود.</p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <a href="{% url 'core:consultation_request' %}?language={{ dept.slug }}&course={{ result.recommended_level }}" class="trj-btn-primary px-6 py-2.5 text-xs">درخواست مشاوره برای سطح {{ result.recommended_level }}</a>
+            <a href="{% url 'core:courses_catalog' %}?department={{ dept.slug }}&level={{ result.recommended_level }}" class="trj-btn-navy px-6 py-2.5 text-xs">مشاهده دوره‌های مرتبط</a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if questions %}
+    <form method="post" class="space-y-5">
+        {% csrf_token %}
+        {% for q in questions %}
+        <div class="trj-card p-6 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+                <span class="font-black text-toranj-navy">سؤال {{ forloop.counter }}</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-toranj-bg text-toranj-textMuted font-bold ltr-text">{{ q.difficulty }}</span>
+            </div>
+            <p class="text-sm font-bold text-toranj-textMain">{{ q.question_text }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-toranj-bg hover:bg-toranj-orangeSoft/60 cursor-pointer"><input type="radio" name="q_{{ q.id }}" value="A" required><span>A) {{ q.option_a }}</span></label>
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-toranj-bg hover:bg-toranj-orangeSoft/60 cursor-pointer"><input type="radio" name="q_{{ q.id }}" value="B"><span>B) {{ q.option_b }}</span></label>
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-toranj-bg hover:bg-toranj-orangeSoft/60 cursor-pointer"><input type="radio" name="q_{{ q.id }}" value="C"><span>C) {{ q.option_c }}</span></label>
+                <label class="flex items-center gap-2 p-3 rounded-xl bg-toranj-bg hover:bg-toranj-orangeSoft/60 cursor-pointer"><input type="radio" name="q_{{ q.id }}" value="D"><span>D) {{ q.option_d }}</span></label>
+            </div>
+        </div>
+        {% endfor %}
+        <button type="submit" class="trj-btn-primary w-full py-3.5 text-sm">ارزیابی پاسخ‌ها و نمایش سطح پیشنهادی</button>
+    </form>
+    {% else %}
+    <div class="trj-card p-8 text-center space-y-3">
+        <p class="text-sm font-bold text-toranj-navy">هنوز سؤالی برای آزمون تعیین سطح {{ dept.name_short }} ثبت نشده است.</p>
+        <a href="{% url 'core:consultation_request' %}?language={{ dept.slug }}" class="trj-btn-primary px-6 py-2.5 text-xs">درخواست مشاوره تعیین سطح حضوری/تلفنی</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

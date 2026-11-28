@@ -9,6 +9,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
 from core.models import (
+    AcademyInfo, PlacementQuestion, CatalogCourse, TeacherProfile, NewsAnnouncement, MagazineArticle, ConsultationRequest, LearnerTestimonial,
     DepartmentStory,
     DepartmentSlide,
     DepartmentSliderConfig,
@@ -141,3 +142,53 @@ class ToranjStoriesAndSlidersTests(TestCase):
         )
         self.assertEqual(post_res.status_code, 302)
         self.assertEqual(DepartmentSliderConfig.objects.get(department='turkish').interval_ms, 4000)
+
+class ToranjTenFeaturesTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        AcademyInfo.objects.create(title='آموزشگاه زبان تُرَنج', introduction='معرفی رسمی', is_active=True)
+        PlacementQuestion.objects.create(
+            language='english', difficulty='A1', question_text='Choose correct:',
+            option_a='am', option_b='is', option_c='are', option_d='be', correct_option='A', is_active=True
+        )
+        CatalogCourse.objects.create(
+            title='دوره مکالمه انگلیسی', slug='english-speaking', department='english',
+            level='B1', short_description='تقویت مکالمه', is_active=True
+        )
+        TeacherProfile.objects.create(full_name='استاد نمونه', languages_taught='انگلیسی', is_approved=True)
+        NewsAnnouncement.objects.create(
+            title='شروع ترم جدید', slug='new-term', category='registration',
+            summary='خلاصه خبر', content='متن کامل خبر', is_published=True
+        )
+        MagazineArticle.objects.create(
+            title='نکات طلایی آیلتس', slug='ielts-tips', category='ielts',
+            tags='آیلتس,مکالمه', summary='خلاصه مقاله', content='متن مقاله', is_published=True
+        )
+        LearnerTestimonial.objects.create(author_name='زبان‌آموز نمونه', testimonial_text='عالی بود', rating=5, is_approved=True)
+
+    def test_all_public_feature_pages_load(self):
+        for url in [
+            '/about/', '/placement-test/', '/placement-test/english/',
+            '/courses/', '/courses/english-speaking/', '/teachers/',
+            '/news/', '/news/new-term/', '/magazine/', '/magazine/ielts-tips/',
+            '/consultation/',
+        ]:
+            res = self.client.get(url)
+            self.assertEqual(res.status_code, 200, f"Failed URL: {url}")
+
+    def test_placement_test_evaluation(self):
+        q = PlacementQuestion.objects.first()
+        res = self.client.post('/placement-test/english/', {f'q_{q.pk}': 'A'})
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'C1')
+
+    def test_consultation_request_submission(self):
+        res = self.client.post('/consultation/', {
+            'full_name': 'علی رضایی',
+            'phone': '09123456789',
+            'language': 'german',
+            'course_or_level': 'A1',
+            'message': 'درخواست مشاوره',
+        }, follow=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(ConsultationRequest.objects.filter(phone='09123456789', status='new').exists())

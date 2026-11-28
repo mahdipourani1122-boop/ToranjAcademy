@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}معرفی اساتید | آموزشگاه زبان تُرَنج{% endblock %}
+{% block content %}
+<section class="bg-toranj-navy text-white py-14 border-b-4 border-toranj-orange">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl sm:text-4xl font-black">هیئت علمی و اساتید آموزشگاه زبان تُرَنج</h1>
+        <p class="text-sm text-slate-200 mt-2">آشنایی با مدارک، تخصص‌ها و سوابق آموزشی مدرسین تأییدشده دپارتمان‌های زبان.</p>
+    </div>
+</section>
+<section class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {% if teachers %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for t in teachers %}
+        <div class="trj-card p-6 space-y-4">
+            <div class="flex items-center gap-4">
+                {% if t.photo %}<img src="{{ t.photo.url }}" alt="{{ t.full_name }}" class="w-16 h-16 rounded-2xl object-cover shrink-0">{% else %}<div class="w-16 h-16 rounded-2xl bg-toranj-navy text-toranj-orange font-black text-xl flex items-center justify-center shrink-0">{{ t.full_name|slice:":1" }}</div>{% endif %}
+                <div>
+                    <h2 class="text-base font-black text-toranj-navy">{{ t.full_name }}</h2>
+                    <span class="text-xs font-bold text-toranj-orange">{{ t.languages_taught }}</span>
+                </div>
+            </div>
+            {% if t.biography %}<p class="text-xs text-toranj-textMain leading-relaxed">{{ t.biography }}</p>{% endif %}
+            <div class="space-y-1 text-xs text-toranj-textMuted border-t border-slate-100 pt-3">
+                {% if t.academic_qualifications %}<p><strong>تحصیلات:</strong> {{ t.academic_qualifications }}</p>{% endif %}
+                {% if t.teaching_certificates %}<p><strong>مدارک تدریس:</strong> {{ t.teaching_certificates }}</p>{% endif %}
+                {% if t.areas_of_expertise %}<p><strong>حوزه تخصص:</strong> {{ t.areas_of_expertise }}</p>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="trj-card p-10 text-center text-sm text-toranj-textMuted">هنوز پروفایل استادی برای نمایش عمومی تأیید نشده است.</div>
+    {% endif %}
+</section>
+{% endblock %}

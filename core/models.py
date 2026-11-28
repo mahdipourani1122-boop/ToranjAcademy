@@ -196,3 +196,236 @@ class DepartmentSlide(_models.Model):
 
     def __str__(self):
         return f"{self.get_department_display()} — {self.caption or f'Slide #{self.pk}'}"
+
+# --- TORANJ 10-FEATURE WEBSITE ENHANCEMENT MODELS ---
+from django.utils.text import slugify as _slugify
+
+CEFR_LEVEL_CHOICES = [
+    ('A1', 'A1 — مبتدی پایه'),
+    ('A2', 'A2 — مقدماتی'),
+    ('B1', 'B1 — متوسط'),
+    ('B2', 'B2 — فرامتوسط'),
+    ('C1', 'C1 — پیشرفته'),
+    ('C2', 'C2 — تسلط کامل'),
+]
+
+
+class AcademyInfo(_models.Model):
+    """۱. معرفی حرفه‌ای آموزشگاه زبان تُرَنج (درباره ما)"""
+    title = _models.CharField(max_length=160, default='آموزشگاه زبان تُرَنج')
+    subtitle = _models.CharField(max_length=240, blank=True, default='آموزش تخصصی زبان‌های بین‌المللی بر پایه استاندارد CEFR')
+    introduction = _models.TextField(blank=True, default='')
+    history = _models.TextField(blank=True, default='')
+    mission = _models.TextField(blank=True, default='')
+    vision = _models.TextField(blank=True, default='')
+    educational_goals = _models.TextField(blank=True, default='')
+    official_licenses = _models.TextField(blank=True, default='', help_text='تنها مجوزها و گواهینامه‌های رسمی ارائه‌شده توسط آموزشگاه')
+    facilities_and_advantages = _models.TextField(blank=True, default='', help_text='هر مزیت یا امکان را در یک خط بنویسید')
+    hero_image = _models.FileField(upload_to='academy/', blank=True, null=True, validators=[validate_toranj_image_file])
+    is_active = _models.BooleanField(default=True)
+    updated_at = _models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'معرفی آموزشگاه (درباره ما)'
+        verbose_name_plural = 'معرفی آموزشگاه (درباره ما)'
+
+    def __str__(self):
+        return self.title
+
+
+class PlacementQuestion(_models.Model):
+    """۲. بانک سؤالات آزمون تعیین سطح آنلاین برای ۴ زبان"""
+    DIFFICULTY_CHOICES = [
+        ('A1', 'سطح پایه (A1)'),
+        ('A2', 'سطح مقدماتی (A2)'),
+        ('B1', 'سطح متوسط (B1)'),
+        ('B2', 'سطح فرامتوسط (B2)'),
+        ('C1', 'سطح پیشرفته (C1)'),
+    ]
+    OPTION_CHOICES = [('A', 'گزینه A'), ('B', 'گزینه B'), ('C', 'گزینه C'), ('D', 'گزینه D')]
+
+    language = _models.CharField(max_length=20, choices=TORANJ_DEPARTMENT_CHOICES, db_index=True)
+    difficulty = _models.CharField(max_length=5, choices=DIFFICULTY_CHOICES, default='A1', db_index=True)
+    question_text = _models.TextField()
+    option_a = _models.CharField(max_length=255)
+    option_b = _models.CharField(max_length=255)
+    option_c = _models.CharField(max_length=255)
+    option_d = _models.CharField(max_length=255)
+    correct_option = _models.CharField(max_length=1, choices=OPTION_CHOICES)
+    is_active = _models.BooleanField(default=True, db_index=True)
+    order = _models.PositiveIntegerField(default=0)
+    created_at = _models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'سؤال تعیین سطح'
+        verbose_name_plural = 'بانک سؤالات تعیین سطح آنلاین'
+        ordering = ['language', 'difficulty', 'order', 'id']
+
+    def __str__(self):
+        return f"[{self.get_language_display()} - {self.difficulty}] {self.question_text[:50]}"
+
+
+class CatalogCourse(_models.Model):
+    """۳. کاتالوگ معرفی دوره‌های آموزشی"""
+    title = _models.CharField(max_length=160)
+    slug = _models.SlugField(max_length=180, unique=True, allow_unicode=True)
+    department = _models.CharField(max_length=20, choices=TORANJ_DEPARTMENT_CHOICES, db_index=True)
+    level = _models.CharField(max_length=5, choices=CEFR_LEVEL_CHOICES, default='A1', db_index=True)
+    available_levels = _models.CharField(max_length=100, blank=True, default='A1 تا C1')
+    short_description = _models.TextField(max_length=400)
+    curriculum_topics = _models.TextField(blank=True, default='', help_text='سرفصل‌ها و موضوعات دوره')
+    duration = _models.CharField(max_length=100, blank=True, default='')
+    learning_objectives = _models.TextField(blank=True, default='')
+    registration_requirements = _models.TextField(blank=True, default='')
+    tuition_fee = _models.CharField(max_length=100, blank=True, default='', help_text='در صورت ارائه توسط آموزشگاه')
+    image = _models.FileField(upload_to='catalog_courses/%Y/%m/', blank=True, null=True, validators=[validate_toranj_image_file])
+    is_active = _models.BooleanField(default=True, db_index=True)
+    order = _models.PositiveIntegerField(default=0)
+    created_at = _models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'دوره آموزشی (کاتالوگ)'
+        verbose_name_plural = 'کاتالوگ دوره‌های آموزشی'
+        ordering = ['order', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.get_department_display()})"
+
+
+class TeacherProfile(_models.Model):
+    """۴. پروفایل معرفی اساتید آموزشگاه"""
+    full_name = _models.CharField(max_length=140)
+    photo = _models.FileField(upload_to='teachers/%Y/%m/', blank=True, null=True, validators=[validate_toranj_image_file])
+    biography = _models.TextField(blank=True, default='')
+    academic_qualifications = _models.CharField(max_length=255, blank=True, default='')
+    teaching_certificates = _models.CharField(max_length=255, blank=True, default='')
+    areas_of_expertise = _models.CharField(max_length=255, blank=True, default='')
+    languages_taught = _models.CharField(max_length=160, default='انگلیسی')
+    professional_experience = _models.TextField(blank=True, default='')
+    is_approved = _models.BooleanField(default=True, db_index=True, help_text='تأییدشده توسط آموزشگاه جهت نمایش عمومی')
+    order = _models.PositiveIntegerField(default=0)
+    created_at = _models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'پروفایل استاد'
+        verbose_name_plural = 'معرفی اساتید آموزشگاه'
+        ordering = ['order', 'full_name']
+
+    def __str__(self):
+        return self.full_name
+
+
+class NewsAnnouncement(_models.Model):
+    """۵. اخبار و اطلاعیه‌های رسمی آموزشگاه تُرَنج"""
+    CATEGORY_CHOICES = [
+        ('academy_news', 'اخبار آموزشگاه'),
+        ('new_course', 'دوره‌های جدید'),
+        ('registration', 'اطلاعیه ثبت‌نام'),
+        ('offers', 'تخفیف‌ها و پیشنهادهای ویژه'),
+        ('events', 'رویدادها و جشن‌ها'),
+        ('important', 'اطلاعیه مهم'),
+    ]
+    title = _models.CharField(max_length=180)
+    slug = _models.SlugField(max_length=200, unique=True, allow_unicode=True)
+    category = _models.CharField(max_length=30, choices=CATEGORY_CHOICES, default='academy_news', db_index=True)
+    summary = _models.TextField(max_length=400)
+    content = _models.TextField()
+    image = _models.FileField(upload_to='news/%Y/%m/', blank=True, null=True, validators=[validate_toranj_image_file])
+    is_featured = _models.BooleanField(default=False, db_index=True)
+    is_published = _models.BooleanField(default=True, db_index=True)
+    published_at = _models.DateTimeField(default=_timezone.now, db_index=True)
+    created_at = _models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'خبر و اطلاعیه'
+        verbose_name_plural = 'اخبار و اطلاعیه‌های تُرَنج'
+        ordering = ['-is_featured', '-published_at']
+
+    def __str__(self):
+        return self.title
+
+
+class MagazineArticle(_models.Model):
+    """۶. مجله آموزشی تُرَنج (وبلاگ تخصصی یادگیری زبان)"""
+    CATEGORY_CHOICES = [
+        ('grammar', 'گرامر (Grammar)'),
+        ('vocabulary', 'واژگان (Vocabulary)'),
+        ('speaking', 'مکالمه (Speaking)'),
+        ('listening', 'شنیداری (Listening)'),
+        ('reading', 'درک مطلب (Reading)'),
+        ('writing', 'نگارش (Writing)'),
+        ('techniques', 'تکنیک‌های یادگیری زبان'),
+        ('ielts', 'آمادگی آیلتس (IELTS)'),
+        ('exams', 'آزمون‌های بین‌المللی'),
+    ]
+    title = _models.CharField(max_length=200)
+    slug = _models.SlugField(max_length=220, unique=True, allow_unicode=True)
+    category = _models.CharField(max_length=30, choices=CATEGORY_CHOICES, default='techniques', db_index=True)
+    tags = _models.CharField(max_length=255, blank=True, default='', help_text='برچسب‌ها را با ویرگول (،) جدا کنید')
+    summary = _models.TextField(max_length=400)
+    content = _models.TextField()
+    image = _models.FileField(upload_to='magazine/%Y/%m/', blank=True, null=True, validators=[validate_toranj_image_file])
+    meta_title = _models.CharField(max_length=160, blank=True, default='')
+    meta_description = _models.CharField(max_length=300, blank=True, default='')
+    is_published = _models.BooleanField(default=True, db_index=True)
+    published_at = _models.DateTimeField(default=_timezone.now, db_index=True)
+    created_at = _models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'مقاله مجله آموزشی'
+        verbose_name_plural = 'مجله آموزشی تُرَنج'
+        ordering = ['-published_at']
+
+    def __str__(self):
+        return self.title
+
+    def get_tags_list(self):
+        return [t.strip() for t in self.tags.replace('،', ',').split(',') if t.strip()]
+
+
+class ConsultationRequest(_models.Model):
+    """۷. درخواست‌های مشاوره و ثبت‌نام (بدون ایجاد حساب کاربری یا ثبت‌نام خودکار)"""
+    STATUS_CHOICES = [
+        ('new', 'جدید (New)'),
+        ('under_review', 'در حال بررسی (Under Review)'),
+        ('contacted', 'تماس گرفته شد (Contacted)'),
+        ('completed', 'تکمیل‌شده (Completed)'),
+        ('rejected', 'ردشده (Rejected)'),
+    ]
+    full_name = _models.CharField(max_length=120)
+    phone = _models.CharField(max_length=20)
+    language = _models.CharField(max_length=20, choices=TORANJ_DEPARTMENT_CHOICES, db_index=True)
+    course_or_level = _models.CharField(max_length=140, blank=True, default='')
+    message = _models.TextField(max_length=1000, blank=True, default='')
+    status = _models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', db_index=True)
+    staff_note = _models.TextField(blank=True, default='')
+    created_at = _models.DateTimeField(auto_now_add=True)
+    updated_at = _models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'درخواست مشاوره و ثبت‌نام'
+        verbose_name_plural = 'درخواست‌های مشاوره و ثبت‌نام'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.full_name} — {self.get_language_display()} ({self.get_status_display()})"
+
+
+class LearnerTestimonial(_models.Model):
+    """۸. دیدگاه‌ها و نظرات تأییدشده زبان‌آموزان"""
+    author_name = _models.CharField(max_length=100)
+    photo = _models.FileField(upload_to='testimonials/%Y/%m/', blank=True, null=True, validators=[validate_toranj_image_file])
+    has_photo_permission = _models.BooleanField(default=False, help_text='آیا زبان‌آموز اجازه نمایش تصویر خود را داده است؟')
+    course_reference = _models.CharField(max_length=140, blank=True, default='', help_text='نام دوره یا زبان (اختیاری)')
+    testimonial_text = _models.TextField(max_length=800)
+    rating = _models.PositiveSmallIntegerField(default=5, validators=[_MinVal(1), _MaxVal(5)])
+    is_approved = _models.BooleanField(default=False, db_index=True, help_text='تأیید مدیریت پیش از انتشار عمومی')
+    created_at = _models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'دیدگاه زبان‌آموز'
+        verbose_name_plural = 'دیدگاه‌های زبان‌آموزان'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.author_name} ({self.rating}/5)"
